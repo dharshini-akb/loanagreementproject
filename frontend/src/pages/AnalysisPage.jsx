@@ -3,8 +3,6 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search,
-  AlertTriangle,
-  AlertCircle,
   CheckCircle2,
   FileText,
   BookOpen,
@@ -18,13 +16,20 @@ import {
   Building2,
   Eye,
   Server,
+  ChevronDown,
+  ChevronUp,
+  LayoutGrid,
+  ListChecks,
 } from 'lucide-react';
 import { PageTransition, EASE_SMOOTH } from '../components/MotionPrimitives';
 import DemoBanner from '../components/DemoBanner';
 import RiskBadge from '../components/RiskBadge';
 import Modal from '../components/Modal';
 import EmptyState from '../components/EmptyState';
+import SimpleLoanView from '../components/SimpleLoanView';
+import SimplifiedSummaryCard from '../components/SimplifiedSummaryCard';
 import { DEMO_RISK_CLAUSES } from '../services/demoData';
+import { buildSimpleViewData, buildSimplifiedSummary, shortenText } from '../utils/plainSummary';
 import {
   analyzeDocument,
   checkBackendHealth,
@@ -131,9 +136,15 @@ export default function AnalysisPage() {
   const [riskFilter, setRiskFilter] = useState('All');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [selectedClause, setSelectedClause] = useState(null);
+  const [viewLevel, setViewLevel] = useState('simple'); // 'simple' | 'detailed'
+  const [isLoanDetailsOpen, setIsLoanDetailsOpen] = useState(false);
+  const [isMissingDetailsOpen, setIsMissingDetailsOpen] = useState(false);
+  const [expandedClauseIds, setExpandedClauseIds] = useState(() => new Set());
 
   const autoTriggeredRef = useRef('');
   const justAnalyzedDocIdRef = useRef('');
+  const detailedSectionRef = useRef(null);
+  const clausesSectionRef = useRef(null);
 
   const runAnalysis = useCallback(
     async (docId) => {
@@ -270,6 +281,42 @@ export default function AnalysisPage() {
     [mode, realAnalysis?.analyzed_at]
   );
 
+  const simplified = useMemo(
+    () =>
+      buildSimplifiedSummary({
+        analysis: mode === 'real' ? realAnalysis : null,
+        clauses: uiClauses,
+        counts,
+        mode,
+      }),
+    [mode, realAnalysis, uiClauses, counts]
+  );
+
+  const overallLevelUi =
+    mode === 'real' && realAnalysis
+      ? normalizeRiskLevel(realAnalysis.overall_risk_level)
+      : 'Medium';
+
+  const simpleData = useMemo(
+    () =>
+      buildSimpleViewData({
+        analysis: mode === 'real' ? realAnalysis : null,
+        simplified,
+        counts,
+        totalClauses,
+        overallLevelUi,
+        mode,
+      }),
+    [mode, realAnalysis, simplified, counts, totalClauses, overallLevelUi]
+  );
+
+  const loanDetailsFoundCount = useMemo(() => {
+    if (mode !== 'real' || !realAnalysis?.loan_details) return 0;
+    return LOAN_DETAIL_LABELS.filter(
+      ({ key }) => !isNotSpecified(realAnalysis.loan_details[key]?.value)
+    ).length;
+  }, [mode, realAnalysis]);
+
   const categories = useMemo(() => {
     const unique = Array.from(new Set(uiClauses.map((c) => c.category)));
     return ['All', ...unique];
@@ -298,10 +345,52 @@ export default function AnalysisPage() {
     setCategoryFilter('All');
   };
 
-  const overallLevelUi =
-    mode === 'real' && realAnalysis
-      ? normalizeRiskLevel(realAnalysis.overall_risk_level)
-      : 'Medium';
+  const handleSelectRiskFilterFromSummary = (level) => {
+    setRiskFilter(level);
+    detailedSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const handleOpenDetailed = (targetRisk = 'All', targetSection = 'top') => {
+    setRiskFilter(targetRisk);
+    setViewLevel('detailed');
+    if (targetSection === 'loan-details') {
+      setIsLoanDetailsOpen(true);
+      setTimeout(() => {
+        detailedSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+    } else if (targetSection === 'clauses') {
+      setTimeout(() => {
+        clausesSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+    }
+  };
+
+  const toggleClauseExpanded = (clauseId) => {
+    setExpandedClauseIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(clauseId)) {
+        next.delete(clauseId);
+      } else {
+        next.add(clauseId);
+      }
+      return next;
+    });
+  };
+
+  const allFilteredExpanded =
+    filteredClauses.length > 0 && filteredClauses.every((c) => expandedClauseIds.has(c.id));
+
+  const toggleExpandAllFiltered = () => {
+    setExpandedClauseIds((prev) => {
+      const next = new Set(prev);
+      if (allFilteredExpanded) {
+        filteredClauses.forEach((c) => next.delete(c.id));
+      } else {
+        filteredClauses.forEach((c) => next.add(c.id));
+      }
+      return next;
+    });
+  };
 
   const hasContentToShow = mode === 'demo' || Boolean(realAnalysis);
 
@@ -310,6 +399,9 @@ export default function AnalysisPage() {
     setSelectedDocId(docId);
     setSelectedClause(null);
     setRealAnalysis(null);
+    setExpandedClauseIds(new Set());
+    setIsLoanDetailsOpen(false);
+    setIsMissingDetailsOpen(false);
     setError('');
     resetFilters();
     if (docId) {
@@ -517,390 +609,525 @@ export default function AnalysisPage() {
       {/* MAIN ANALYSIS CONTENT (Real OR explicitly toggled Demo UI) */}
       {!isAnalyzing && hasContentToShow && (
         <>
-          {/* Overall risk summary banner */}
-          <div className="surface-card overflow-hidden p-6 sm:p-8">
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-              <div className="max-w-3xl">
-                <div className="flex flex-wrap items-center gap-2">
-                  <RiskBadge level={overallLevelUi} />
-                  {mode === 'real' && realAnalysis ? (
-                    <>
-                      <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
-                        <CheckCircle2 className="h-3 w-3" />
-                        Real Gemini Analysis
-                      </span>
-                      <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
-                        {realAnalysis.page_count} pages • {realAnalysis.chunks_processed}{' '}
-                        {realAnalysis.chunks_processed === 1 ? 'section' : 'sections'} •{' '}
-                        {realAnalysis.model_used}
-                        {formattedAnalyzedAt ? ` • Analysed ${formattedAnalyzedAt}` : ''}
-                      </span>
-                    </>
-                  ) : (
-                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold uppercase text-slate-500">
-                      Demo Dataset
-                    </span>
+          {/* Two-Level View Switcher: Simple View vs Detailed View */}
+          <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-sm sm:flex-row">
+            <div className="text-center sm:text-left">
+              <p className="text-xs font-bold text-navy-900">
+                {viewLevel === 'simple'
+                  ? 'Simple View — easy overview for everyday borrowers'
+                  : 'Detailed View — complete Gemini risk clauses, quotes & page references'}
+              </p>
+            </div>
+            <div
+              className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1"
+              role="tablist"
+              aria-label="Analysis view level"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewLevel === 'simple'}
+                onClick={() => setViewLevel('simple')}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                  viewLevel === 'simple'
+                    ? 'bg-navy-900 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-navy-900'
+                }`}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" />
+                Simple View
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewLevel === 'detailed'}
+                onClick={() => setViewLevel('detailed')}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                  viewLevel === 'detailed'
+                    ? 'bg-brand-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-navy-900'
+                }`}
+              >
+                <ListChecks className="h-3.5 w-3.5" />
+                Detailed View ({totalClauses})
+              </button>
+            </div>
+          </div>
+
+          <AnimatePresence mode="wait">
+            {viewLevel === 'simple' ? (
+              <SimpleLoanView
+                key={`simple-${mode}-${realAnalysis?.document_id || 'demo'}`}
+                mode={mode}
+                analysis={realAnalysis}
+                simpleData={simpleData}
+                overallLevelUi={overallLevelUi}
+                totalClauses={totalClauses}
+                counts={counts}
+                onOpenDetailed={handleOpenDetailed}
+              />
+            ) : (
+              <motion.div
+                key={`detailed-${mode}-${realAnalysis?.document_id || 'demo'}`}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.28, ease: EASE_SMOOTH }}
+                className="space-y-6"
+              >
+                {/* A–E: Compact 30-second plain-English summary */}
+                <SimplifiedSummaryCard
+                  mode={mode}
+                  realAnalysis={realAnalysis}
+                  simplified={simplified}
+                  overallLevelUi={overallLevelUi}
+                  totalClauses={totalClauses}
+                  counts={counts}
+                  riskFilter={riskFilter}
+                  formattedAnalyzedAt={formattedAnalyzedAt}
+                  onSelectRiskFilter={handleSelectRiskFilterFromSummary}
+                  onInspectClause={(clause) => setSelectedClause(clause)}
+                />
+
+                {/* F. DETAILED RISK ANALYSIS */}
+                <div ref={detailedSectionRef} className="space-y-4 scroll-mt-20 pt-2">
+            <div className="flex flex-col gap-1 border-b border-slate-200/80 pb-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h2 className="text-lg font-extrabold text-navy-900">Detailed Risk Analysis</h2>
+                <p className="text-xs text-slate-500">
+                  {mode === 'real' && realAnalysis
+                    ? 'Expand extracted loan details, missing terms, or individual agreement clauses below.'
+                    : `Showing ${uiClauses.length} fictional example clauses for layout preview only.`}
+                </p>
+              </div>
+              {mode === 'real' && realAnalysis?.disclaimer && (
+                <p className="max-w-md text-[11px] leading-snug text-slate-400 sm:text-right">
+                  {realAnalysis.disclaimer}
+                </p>
+              )}
+            </div>
+
+            {/* Collapsible Extracted Loan Details Grid (REAL GEMINI MODE) */}
+            {mode === 'real' && realAnalysis?.loan_details && (
+              <section className="surface-card overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setIsLoanDetailsOpen((prev) => !prev)}
+                  className="flex w-full items-center justify-between gap-4 bg-slate-50/70 px-5 py-4 text-left transition-colors hover:bg-slate-100/70 sm:px-6"
+                  aria-expanded={isLoanDetailsOpen}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Building2 className="h-5 w-5 shrink-0 text-brand-600" />
+                    <div>
+                      <h3 className="text-sm font-bold text-navy-900 sm:text-base">
+                        Extracted Loan Details
+                      </h3>
+                      <p className="text-xs text-slate-500">
+                        {loanDetailsFoundCount} of {LOAN_DETAIL_LABELS.length} terms found in the
+                        PDF • missing items labelled &ldquo;Not specified in the agreement&rdquo;
+                      </p>
+                    </div>
+                  </div>
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-navy-800">
+                    {isLoanDetailsOpen ? (
+                      <>
+                        Hide <ChevronUp className="h-3.5 w-3.5" />
+                      </>
+                    ) : (
+                      <>
+                        Expand <ChevronDown className="h-3.5 w-3.5" />
+                      </>
+                    )}
+                  </span>
+                </button>
+                <AnimatePresence initial={false}>
+                  {isLoanDetailsOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.25, ease: EASE_SMOOTH }}
+                      className="overflow-hidden border-t border-slate-100"
+                    >
+                      {realAnalysis.overall_risk_summary && (
+                        <div className="border-b border-slate-100 bg-white px-5 py-3.5 text-xs leading-relaxed text-slate-600 sm:px-6">
+                          <span className="font-bold uppercase tracking-wider text-navy-800">
+                            Full AI Document Summary:{' '}
+                          </span>
+                          {realAnalysis.overall_risk_summary}
+                        </div>
+                      )}
+                      <div className="grid gap-3 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
+                        {LOAN_DETAIL_LABELS.map(({ key, label }) => {
+                          const detail = realAnalysis.loan_details[key];
+                          const value = detail?.value || 'Not specified in the agreement';
+                          const missing = isNotSpecified(value);
+                          return (
+                            <div
+                              key={key}
+                              className={`rounded-2xl border p-4 ${
+                                missing
+                                  ? 'border-amber-200/80 bg-amber-50/40'
+                                  : 'border-slate-200/80 bg-slate-50/60'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                  {label}
+                                </p>
+                                {detail?.page_number && (
+                                  <span className="inline-flex items-center gap-1 rounded bg-navy-50 px-1.5 py-0.5 text-[10px] font-bold text-navy-700">
+                                    <BookOpen className="h-2.5 w-2.5" />p.{detail.page_number}
+                                  </span>
+                                )}
+                              </div>
+                              <p
+                                className={`mt-2 text-sm leading-relaxed ${
+                                  missing
+                                    ? 'font-medium italic text-amber-800'
+                                    : 'font-semibold text-navy-900'
+                                }`}
+                              >
+                                {value}
+                              </p>
+                              {detail?.evidence_quote && !missing && (
+                                <p className="mt-2 line-clamp-3 border-t border-slate-200/70 pt-2 text-[11px] italic text-slate-500">
+                                  “{detail.evidence_quote}”
+                                </p>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </motion.div>
                   )}
+                </AnimatePresence>
+              </section>
+            )}
+
+            {/* Collapsible Missing or Unclear Information Details (REAL GEMINI MODE) */}
+            {mode === 'real' && realAnalysis?.missing_or_unclear?.length > 0 && (
+              <section className="surface-card overflow-hidden border-amber-200/80">
+                <button
+                  type="button"
+                  onClick={() => setIsMissingDetailsOpen((prev) => !prev)}
+                  className="flex w-full items-center justify-between gap-4 bg-amber-50/60 px-5 py-4 text-left transition-colors hover:bg-amber-50 sm:px-6"
+                  aria-expanded={isMissingDetailsOpen}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <HelpCircle className="h-5 w-5 shrink-0 text-amber-600" />
+                    <div>
+                      <h3 className="text-sm font-bold text-amber-950 sm:text-base">
+                        Missing or Unclear Information Details ({realAnalysis.missing_or_unclear.length})
+                      </h3>
+                      <p className="text-xs text-amber-800/80">
+                        Why each blank or unclear term matters and what to ask the lender.
+                      </p>
+                    </div>
+                  </div>
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-amber-200 bg-white px-2.5 py-1 text-xs font-semibold text-amber-900">
+                    {isMissingDetailsOpen ? (
+                      <>
+                        Hide <ChevronUp className="h-3.5 w-3.5" />
+                      </>
+                    ) : (
+                      <>
+                        Expand <ChevronDown className="h-3.5 w-3.5" />
+                      </>
+                    )}
+                  </span>
+                </button>
+                <AnimatePresence initial={false}>
+                  {isMissingDetailsOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.25, ease: EASE_SMOOTH }}
+                      className="overflow-hidden border-t border-amber-100"
+                    >
+                      <div className="grid gap-3 p-5 md:grid-cols-2 sm:p-6">
+                        {realAnalysis.missing_or_unclear.map((item, idx) => (
+                          <div
+                            key={`${item.item}-${idx}`}
+                            className="rounded-2xl border border-amber-200/70 bg-white p-4 shadow-sm"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <h4 className="text-sm font-bold text-navy-900">{item.item}</h4>
+                              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-800">
+                                {item.status}
+                              </span>
+                            </div>
+                            <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                              {item.why_it_matters}
+                            </p>
+                            <p className="mt-2.5 rounded-xl bg-slate-50 px-3 py-2 text-xs text-navy-800">
+                              <span className="font-bold text-brand-700">Ask the lender: </span>
+                              {item.suggested_question}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </section>
+            )}
+
+            {/* G. ORIGINAL AGREEMENT CLAUSES */}
+            <div ref={clausesSectionRef} className="space-y-3 scroll-mt-20 pt-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-base font-extrabold text-navy-900">
+                    Original Agreement Clauses
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Click any clause to expand the verbatim agreement quote, risk reason, impact, and
+                    question to ask.
+                  </p>
+                </div>
+              </div>
+
+              {/* Search & Filter Toolbar */}
+              <div className="surface-card flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search clause category, quote, risk reason, or page number..."
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 pr-4 text-sm text-navy-900 placeholder:text-slate-400 focus:border-brand-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-100"
+                  />
                 </div>
 
-                <h2 className="mt-3 text-xl font-extrabold text-navy-900 sm:text-2xl">
-                  {mode === 'real' && realAnalysis
-                    ? realAnalysis.filename
-                    : 'Loan Agreement Risk Summary'}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                  {mode === 'real' && realAnalysis
-                    ? realAnalysis.overall_risk_summary
-                    : `This illustrative preview displays ${uiClauses.length} fictional example clauses. Click any risk card below to filter clauses, or open a clause for details.`}
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 p-1">
+                    {RISK_FILTERS.map((level) => (
+                      <button
+                        type="button"
+                        key={level}
+                        onClick={() => setRiskFilter(level)}
+                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                          riskFilter === level
+                            ? 'bg-navy-900 text-white shadow-sm'
+                            : 'text-slate-600 hover:text-navy-900'
+                        }`}
+                      >
+                        {level}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="relative inline-flex items-center">
+                    <SlidersHorizontal className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-slate-400" />
+                    <select
+                      value={categoryFilter}
+                      onChange={(e) => setCategoryFilter(e.target.value)}
+                      className="rounded-xl border border-slate-200 bg-white py-2 pl-8 pr-8 text-xs font-semibold text-navy-800 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+                      aria-label="Filter by clause category"
+                    >
+                      {categories.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat === 'All' ? 'All Categories' : cat}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {(searchQuery || riskFilter !== 'All' || categoryFilter !== 'All') && (
+                    <button
+                      type="button"
+                      onClick={resetFilters}
+                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      Reset
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                <p>
+                  Showing <strong className="text-navy-900">{filteredClauses.length}</strong> of{' '}
+                  {uiClauses.length} {mode === 'demo' ? 'example' : 'identified'} clauses
                 </p>
-                {mode === 'real' && realAnalysis?.disclaimer && (
-                  <p className="mt-3 text-[11px] leading-relaxed text-slate-400">
-                    {realAnalysis.disclaimer}
-                  </p>
+                {filteredClauses.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={toggleExpandAllFiltered}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-navy-800 transition-colors hover:bg-slate-50"
+                  >
+                    {allFilteredExpanded ? (
+                      <>
+                        Collapse All <ChevronUp className="h-3.5 w-3.5" />
+                      </>
+                    ) : (
+                      <>
+                        Expand All <ChevronDown className="h-3.5 w-3.5" />
+                      </>
+                    )}
+                  </button>
                 )}
               </div>
 
-              {/* Clause total badge */}
-              <div className="flex shrink-0 items-center gap-4 rounded-2xl border border-slate-200/80 bg-slate-50/80 px-5 py-4">
-                <div className="flex h-16 w-16 flex-col items-center justify-center rounded-2xl bg-navy-gradient text-white shadow-sm">
-                  <span className="text-2xl font-extrabold">{totalClauses}</span>
-                  <span className="text-[9px] font-semibold uppercase tracking-wider text-violet-200">
-                    Clauses
-                  </span>
-                </div>
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Overall Level
-                  </p>
-                  <p className="mt-1 text-sm font-bold text-navy-900">
-                    {mode === 'real' && realAnalysis
-                      ? realAnalysis.overall_risk_level
-                      : 'DEMO EXAMPLE'}
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-slate-500">
-                    {counts.High} High • {counts.Medium} Med • {counts.Low} Low
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Interactive High / Medium / Low Risk Summary Cards */}
-          <div className="grid gap-4 sm:grid-cols-3">
-            {[
-              {
-                level: 'High',
-                title: 'High Risk Clauses',
-                count: counts.High,
-                desc: 'Terms needing careful review before signing.',
-                icon: AlertTriangle,
-                activeBorder: 'border-red-400 ring-2 ring-red-100',
-                iconStyle: 'bg-red-50 text-red-600 ring-red-200',
-                countColor: 'text-red-700',
-              },
-              {
-                level: 'Medium',
-                title: 'Medium Risk Clauses',
-                count: counts.Medium,
-                desc: 'Fees, penalties, or conditions worth clarifying.',
-                icon: AlertCircle,
-                activeBorder: 'border-amber-400 ring-2 ring-amber-100',
-                iconStyle: 'bg-amber-50 text-amber-600 ring-amber-200',
-                countColor: 'text-amber-700',
-              },
-              {
-                level: 'Low',
-                title: 'Low Risk Clauses',
-                count: counts.Low,
-                desc: 'Standard terms or borrower-friendly clauses.',
-                icon: CheckCircle2,
-                activeBorder: 'border-emerald-400 ring-2 ring-emerald-100',
-                iconStyle: 'bg-emerald-50 text-emerald-600 ring-emerald-200',
-                countColor: 'text-emerald-700',
-              },
-            ].map((card) => {
-              const Icon = card.icon;
-              const isSelected = riskFilter === card.level;
-              return (
-                <motion.button
-                  type="button"
-                  key={card.level}
-                  whileHover={{ y: -3 }}
-                  whileTap={{ scale: 0.99 }}
-                  onClick={() => setRiskFilter(isSelected ? 'All' : card.level)}
-                  className={`surface-card flex items-start justify-between gap-4 p-5 text-left transition-all ${
-                    isSelected ? card.activeBorder : 'hover:border-slate-300 hover:shadow-card'
-                  }`}
-                >
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                      {card.title}
-                    </p>
-                    <p className={`mt-1.5 text-3xl font-extrabold ${card.countColor}`}>
-                      {card.count}
-                    </p>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-500">{card.desc}</p>
-                    <p className="mt-2.5 text-[11px] font-semibold text-brand-600">
-                      {isSelected ? 'Showing only these • Click to clear' : 'Click to filter clauses'}
-                    </p>
-                  </div>
-                  <div
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 ${card.iconStyle}`}
-                  >
-                    <Icon className="h-5 w-5" />
-                  </div>
-                </motion.button>
-              );
-            })}
-          </div>
-
-          {/* Extracted Loan Details Grid (REAL GEMINI MODE) */}
-          {mode === 'real' && realAnalysis?.loan_details && (
-            <section className="surface-card overflow-hidden">
-              <div className="flex items-center gap-2.5 border-b border-slate-100 bg-slate-50/70 px-6 py-4">
-                <Building2 className="h-5 w-5 text-brand-600" />
-                <div>
-                  <h3 className="text-base font-bold text-navy-900">Extracted Loan Details</h3>
-                  <p className="text-xs text-slate-500">
-                    Grounded strictly in the uploaded PDF content. Missing items are clearly marked.
-                  </p>
-                </div>
-              </div>
-              <div className="grid gap-4 p-6 sm:grid-cols-2 lg:grid-cols-3">
-                {LOAN_DETAIL_LABELS.map(({ key, label }) => {
-                  const detail = realAnalysis.loan_details[key];
-                  const value = detail?.value || 'Not specified in the agreement';
-                  const missing = isNotSpecified(value);
-                  return (
-                    <div
-                      key={key}
-                      className={`rounded-2xl border p-4 ${
-                        missing
-                          ? 'border-amber-200/80 bg-amber-50/40'
-                          : 'border-slate-200/80 bg-slate-50/60'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                          {label}
-                        </p>
-                        {detail?.page_number && (
-                          <span className="inline-flex items-center gap-1 rounded bg-navy-50 px-1.5 py-0.5 text-[10px] font-bold text-navy-700">
-                            <BookOpen className="h-2.5 w-2.5" />p.{detail.page_number}
-                          </span>
-                        )}
-                      </div>
-                      <p
-                        className={`mt-2 text-sm leading-relaxed ${
-                          missing ? 'font-medium italic text-amber-800' : 'font-semibold text-navy-900'
-                        }`}
+              {/* Clause Accordion Cards */}
+              {filteredClauses.length === 0 ? (
+                <EmptyState
+                  icon={Search}
+                  title="No matching clauses found"
+                  description="Try clearing your search keyword or switching the risk level filter back to All."
+                  action={
+                    <button type="button" onClick={resetFilters} className="btn-secondary">
+                      Reset Filters
+                    </button>
+                  }
+                />
+              ) : (
+                <div className="space-y-3">
+                  {filteredClauses.map((clause, index) => {
+                    const isExpanded = expandedClauseIds.has(clause.id);
+                    return (
+                      <motion.article
+                        key={clause.id}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{
+                          duration: 0.26,
+                          delay: Math.min(index * 0.02, 0.2),
+                          ease: EASE_SMOOTH,
+                        }}
+                        className="surface-card overflow-hidden transition-shadow duration-200 hover:shadow-card"
                       >
-                        {value}
-                      </p>
-                      {detail?.evidence_quote && !missing && (
-                        <p className="mt-2 line-clamp-3 border-t border-slate-200/70 pt-2 text-[11px] italic text-slate-500">
-                          “{detail.evidence_quote}”
-                        </p>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          )}
+                        <div className="flex flex-col gap-3 bg-slate-50/50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                          <button
+                            type="button"
+                            onClick={() => toggleClauseExpanded(clause.id)}
+                            className="min-w-0 flex-1 text-left"
+                            aria-expanded={isExpanded}
+                          >
+                            <div className="flex flex-wrap items-center gap-2">
+                              <RiskBadge level={clause.riskLevel} size="xs" />
+                              <span className="inline-flex items-center rounded-md bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200">
+                                {clause.category}
+                              </span>
+                              <span className="inline-flex items-center gap-1 rounded-md bg-navy-50 px-2 py-0.5 text-[11px] font-bold text-navy-700">
+                                <BookOpen className="h-3 w-3" />
+                                Page {clause.pageNumber}
+                              </span>
+                            </div>
+                            <p className="mt-2 text-sm font-semibold leading-snug text-navy-900">
+                              {isExpanded
+                                ? clause.title
+                                : shortenText(clause.simpleExplanation, 165)}
+                            </p>
+                            <p className="mt-1 inline-flex items-center gap-1.5 text-[11px] text-slate-500">
+                              <FileText className="h-3 w-3 text-slate-400" />
+                              {clause.documentName}
+                              {mode === 'demo' ? ' (Example)' : ''}
+                            </p>
+                          </button>
 
-          {/* Missing or Unclear Information Section (REAL GEMINI MODE) */}
-          {mode === 'real' && realAnalysis?.missing_or_unclear?.length > 0 && (
-            <section className="surface-card overflow-hidden border-amber-200/80">
-              <div className="flex items-center gap-2.5 border-b border-amber-100 bg-amber-50/60 px-6 py-4">
-                <HelpCircle className="h-5 w-5 text-amber-600" />
-                <div>
-                  <h3 className="text-base font-bold text-amber-950">
-                    Missing or Unclear Information ({realAnalysis.missing_or_unclear.length})
-                  </h3>
-                  <p className="text-xs text-amber-800/80">
-                    Key details absent, left blank, or ambiguous in the agreement text.
-                  </p>
+                          <div className="flex shrink-0 items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => toggleClauseExpanded(clause.id)}
+                              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-navy-800 transition-colors hover:bg-slate-50"
+                            >
+                              {isExpanded ? (
+                                <>
+                                  Collapse <ChevronUp className="h-3.5 w-3.5" />
+                                </>
+                              ) : (
+                                <>
+                                  Expand <ChevronDown className="h-3.5 w-3.5" />
+                                </>
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setSelectedClause(clause)}
+                              className="btn-secondary shrink-0 px-3 py-1.5 text-xs"
+                              title="Open full clause modal"
+                            >
+                              <Expand className="h-3.5 w-3.5" />
+                              <span className="hidden sm:inline">Full Details</span>
+                            </button>
+                          </div>
+                        </div>
+
+                        <AnimatePresence initial={false}>
+                          {isExpanded && (
+                            <motion.div
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: 'auto' }}
+                              exit={{ opacity: 0, height: 0 }}
+                              transition={{ duration: 0.24, ease: EASE_SMOOTH }}
+                              className="overflow-hidden border-t border-slate-100"
+                            >
+                              <div className="space-y-3 p-5">
+                                <div className="grid gap-3 lg:grid-cols-2">
+                                  <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
+                                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                      Original Clause Text
+                                    </p>
+                                    <p className="mt-2 text-sm italic leading-relaxed text-slate-700">
+                                      “{clause.originalText}”
+                                    </p>
+                                  </div>
+
+                                  <div className="rounded-2xl border border-brand-100 bg-brand-50/50 p-4">
+                                    <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-brand-700">
+                                      <Sparkles className="h-3.5 w-3.5" />
+                                      Simple-English Explanation
+                                    </p>
+                                    <p className="mt-2 text-sm leading-relaxed text-navy-900">
+                                      {clause.simpleExplanation}
+                                    </p>
+                                  </div>
+                                </div>
+
+                                <div className="grid gap-3 md:grid-cols-2">
+                                  <div className="rounded-2xl border border-slate-200/70 bg-white px-4 py-3 text-xs leading-relaxed text-slate-700">
+                                    <span className="font-bold uppercase tracking-wider text-navy-800">
+                                      Why this risk level:{' '}
+                                    </span>
+                                    {clause.riskReason}
+                                  </div>
+
+                                  {clause.possibleImpact && (
+                                    <div className="rounded-2xl border border-amber-200/70 bg-amber-50/50 px-4 py-3 text-xs leading-relaxed text-amber-950">
+                                      <span className="font-bold uppercase tracking-wider text-amber-800">
+                                        Possible impact:{' '}
+                                      </span>
+                                      {clause.possibleImpact}
+                                    </div>
+                                  )}
+                                </div>
+
+                                {clause.suggestedQuestion && (
+                                  <div className="rounded-2xl border border-emerald-200/70 bg-emerald-50/50 px-4 py-3 text-xs leading-relaxed text-emerald-950">
+                                    <span className="font-bold uppercase tracking-wider text-emerald-800">
+                                      Question to ask your bank:{' '}
+                                    </span>
+                                    {clause.suggestedQuestion}
+                                  </div>
+                                )}
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </motion.article>
+                    );
+                  })}
                 </div>
-              </div>
-              <div className="grid gap-4 p-6 md:grid-cols-2">
-                {realAnalysis.missing_or_unclear.map((item, idx) => (
-                  <div
-                    key={`${item.item}-${idx}`}
-                    className="rounded-2xl border border-amber-200/70 bg-white p-4 shadow-sm"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h4 className="text-sm font-bold text-navy-900">{item.item}</h4>
-                      <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-800">
-                        {item.status}
-                      </span>
-                    </div>
-                    <p className="mt-2 text-xs leading-relaxed text-slate-600">
-                      {item.why_it_matters}
-                    </p>
-                    <p className="mt-2.5 rounded-xl bg-slate-50 px-3 py-2 text-xs text-navy-800">
-                      <span className="font-bold text-brand-700">Ask the lender: </span>
-                      {item.suggested_question}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* Search & Filter Toolbar */}
-          <div className="surface-card flex flex-col gap-4 p-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search clause category, quote, risk reason, or page number..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 pr-4 text-sm text-navy-900 placeholder:text-slate-400 focus:border-brand-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-100"
-              />
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 p-1">
-                {RISK_FILTERS.map((level) => (
-                  <button
-                    type="button"
-                    key={level}
-                    onClick={() => setRiskFilter(level)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-                      riskFilter === level
-                        ? 'bg-navy-900 text-white shadow-sm'
-                        : 'text-slate-600 hover:text-navy-900'
-                    }`}
-                  >
-                    {level}
-                  </button>
-                ))}
-              </div>
-
-              <div className="relative inline-flex items-center">
-                <SlidersHorizontal className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-slate-400" />
-                <select
-                  value={categoryFilter}
-                  onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="rounded-xl border border-slate-200 bg-white py-2 pl-8 pr-8 text-xs font-semibold text-navy-800 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
-                  aria-label="Filter by clause category"
-                >
-                  {categories.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat === 'All' ? 'All Categories' : cat}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {(searchQuery || riskFilter !== 'All' || categoryFilter !== 'All') && (
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  Reset
-                </button>
               )}
             </div>
           </div>
-
-          <div className="flex items-center justify-between text-xs text-slate-500">
-            <p>
-              Showing <strong className="text-navy-900">{filteredClauses.length}</strong> of{' '}
-              {uiClauses.length} {mode === 'demo' ? 'example' : 'identified'} clauses
-            </p>
-          </div>
-
-          {/* Clause Cards */}
-          {filteredClauses.length === 0 ? (
-            <EmptyState
-              icon={Search}
-              title="No matching clauses found"
-              description="Try clearing your search keyword or switching the risk level filter back to All."
-              action={
-                <button type="button" onClick={resetFilters} className="btn-secondary">
-                  Reset Filters
-                </button>
-              }
-            />
-          ) : (
-            <div className="space-y-4">
-              {filteredClauses.map((clause, index) => (
-                <motion.article
-                  key={clause.id}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: Math.min(index * 0.03, 0.25), ease: EASE_SMOOTH }}
-                  className="surface-card overflow-hidden transition-shadow duration-200 hover:shadow-card"
-                >
-                  <div className="flex flex-col gap-3 border-b border-slate-100 bg-slate-50/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <RiskBadge level={clause.riskLevel} />
-                        <span className="inline-flex items-center rounded-md bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200">
-                          {clause.category}
-                        </span>
-                        <span className="inline-flex items-center gap-1 rounded-md bg-navy-50 px-2 py-0.5 text-[11px] font-bold text-navy-700">
-                          <BookOpen className="h-3 w-3" />
-                          Page {clause.pageNumber}
-                        </span>
-                      </div>
-                      <h3 className="mt-2.5 text-base font-bold text-navy-900">{clause.title}</h3>
-                      <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-slate-500">
-                        <FileText className="h-3.5 w-3.5 text-slate-400" />
-                        {clause.documentName}
-                        {mode === 'demo' ? ' (Example)' : ''}
-                      </p>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => setSelectedClause(clause)}
-                      className="btn-secondary shrink-0 px-3.5 py-2 text-xs"
-                    >
-                      <Expand className="h-3.5 w-3.5" />
-                      Inspect Details
-                    </button>
-                  </div>
-
-                  <div className="space-y-4 p-6">
-                    <div className="grid gap-4 lg:grid-cols-2">
-                      <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                          Original Clause Text
-                        </p>
-                        <p className="mt-2 text-sm italic leading-relaxed text-slate-700">
-                          “{clause.originalText}”
-                        </p>
-                      </div>
-
-                      <div className="rounded-2xl border border-brand-100 bg-brand-50/50 p-4">
-                        <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-brand-700">
-                          <Sparkles className="h-3.5 w-3.5" />
-                          Simple-English Explanation
-                        </p>
-                        <p className="mt-2 text-sm leading-relaxed text-navy-900">
-                          {clause.simpleExplanation}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Risk Reason */}
-                    <div className="rounded-2xl border border-slate-200/70 bg-white px-4 py-3 text-xs leading-relaxed text-slate-700">
-                      <span className="font-bold uppercase tracking-wider text-navy-800">
-                        Why this risk level:{' '}
-                      </span>
-                      {clause.riskReason}
-                    </div>
-                  </div>
-                </motion.article>
-              ))}
-            </div>
-          )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </>
       )}
 
