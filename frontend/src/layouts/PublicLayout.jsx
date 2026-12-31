@@ -40,30 +40,37 @@ export default function PublicLayout({ children }) {
 
   return (
     <div className="min-h-screen bg-white text-navy-900">
-      {/* Sticky glass navigation bar */}
-      <header
-        className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
-          scrolled
-            ? 'border-b border-slate-200/70 bg-white/85 shadow-sm backdrop-blur-xl'
-            : 'border-b border-white/10 bg-navy-950/35 backdrop-blur-md'
-        }`}
-      >
-        <div className="mx-auto flex h-[70px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link to="/" aria-label="LoanGuard AI Home">
+      {/* Floating glass pill navigation bar */}
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4">
+        <div
+          className={`pointer-events-auto mx-auto flex h-[60px] max-w-6xl items-center justify-between gap-3 rounded-full px-4 transition-all duration-300 sm:h-[64px] sm:px-5 ${
+            scrolled
+              ? 'border border-slate-200/80 bg-white/85 shadow-[0_10px_35px_-12px_rgba(11,21,48,0.18)] backdrop-blur-xl'
+              : 'border border-violet-300/20 bg-[#0b1530]/60 shadow-[0_12px_40px_-12px_rgba(6,12,31,0.7),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-2xl'
+          }`}
+        >
+          <Link to="/" aria-label="LoanGuard AI Home" className="shrink-0">
             <Logo variant={scrolled ? 'dark' : 'light'} />
           </Link>
 
-          {/* Desktop links */}
-          <nav className="hidden items-center gap-1.5 md:flex" aria-label="Primary navigation">
+          {/* Desktop centered pill nav track */}
+          <nav
+            className={`hidden items-center gap-1 rounded-full p-1 md:flex ${
+              scrolled
+                ? 'border border-slate-200/70 bg-slate-100/80'
+                : 'border border-white/10 bg-white/5'
+            }`}
+            aria-label="Primary navigation"
+          >
             {NAV_LINKS.map((item) => (
               <a
                 key={item.label}
                 href={item.href}
                 onClick={(e) => handleNavClick(e, item.href)}
-                className={`rounded-lg px-3.5 py-2 text-[14px] font-medium tracking-[-0.005em] transition-colors ${
+                className={`rounded-full px-4 py-1.5 text-[13.5px] font-medium transition-all duration-200 ${
                   scrolled
-                    ? 'text-slate-600 hover:bg-slate-100 hover:text-navy-900'
-                    : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                    ? 'text-slate-600 hover:bg-white hover:text-navy-900 hover:shadow-sm'
+                    : 'text-slate-200/90 hover:bg-white/10 hover:text-white'
                 }`}
               >
                 {item.label}
@@ -72,20 +79,25 @@ export default function PublicLayout({ children }) {
           </nav>
 
           {/* Desktop actions */}
-          <div className="hidden items-center gap-4 md:flex">
+          <div className="hidden shrink-0 items-center gap-2 md:flex">
             <Link
               to="/dashboard"
-              className={`text-[14px] font-semibold transition-colors ${
+              className={`rounded-full px-3.5 py-1.5 text-[13.5px] font-semibold transition-all duration-200 ${
                 scrolled
-                  ? 'text-navy-800 hover:text-brand-600'
-                  : 'text-slate-200 hover:text-white'
+                  ? 'text-navy-800 hover:bg-slate-100 hover:text-brand-700'
+                  : 'text-slate-200 hover:bg-white/10 hover:text-white'
               }`}
             >
               Dashboard
             </Link>
-            <Link to="/dashboard" className="btn-primary py-2.5 text-[14px]">
-              Get Started
-              <ArrowRight className="h-4 w-4" />
+            <Link
+              to="/dashboard"
+              className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-brand-600 via-indigo-600 to-cyan-500 py-1.5 pl-4 pr-1.5 text-[13.5px] font-semibold text-white shadow-[0_6px_22px_-6px_rgba(124,58,237,0.65)] ring-1 ring-white/25 transition-all duration-200 hover:scale-[1.03] hover:shadow-[0_8px_28px_-6px_rgba(56,189,248,0.55)] active:scale-[0.98]"
+            >
+              <span>Get Started</span>
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-brand-700 transition-transform duration-200 group-hover:translate-x-0.5">
+                <ArrowRight className="h-3.5 w-3.5" />
+              </span>
             </Link>
           </div>
 
@@ -93,10 +105,10 @@ export default function PublicLayout({ children }) {
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className={`flex h-9 w-9 items-center justify-center rounded-lg md:hidden ${
+            className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors md:hidden ${
               scrolled
                 ? 'text-navy-900 hover:bg-slate-100'
-                : 'text-white hover:bg-white/10'
+                : 'border border-white/15 bg-white/10 text-white hover:bg-white/20'
             }`}
             aria-label="Toggle navigation menu"
           >
@@ -108,27 +120,30 @@ export default function PublicLayout({ children }) {
         <AnimatePresence>
           {mobileMenuOpen && (
             <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.22 }}
-              className="overflow-hidden border-t border-slate-200/70 bg-white md:hidden"
+              initial={{ opacity: 0, y: -8, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6, scale: 0.98 }}
+              transition={{ duration: 0.2 }}
+              className="pointer-events-auto mx-auto mt-2 max-w-6xl overflow-hidden rounded-3xl border border-slate-200/80 bg-white/95 shadow-xl backdrop-blur-xl md:hidden"
             >
-              <div className="space-y-1 px-4 py-4">
+              <div className="space-y-1 p-3">
                 {NAV_LINKS.map((item) => (
                   <a
                     key={item.label}
                     href={item.href}
                     onClick={(e) => handleNavClick(e, item.href)}
-                    className="block rounded-xl px-3.5 py-2.5 text-sm font-medium text-navy-800 hover:bg-brand-50 hover:text-brand-700"
+                    className="block rounded-2xl px-4 py-2.5 text-[14px] font-medium text-navy-800 hover:bg-brand-50 hover:text-brand-700"
                   >
                     {item.label}
                   </a>
                 ))}
                 <div className="pt-2">
-                  <Link to="/dashboard" className="btn-primary w-full justify-center">
-                    Get Started
-                    <ArrowRight className="h-4 w-4" />
+                  <Link
+                    to="/dashboard"
+                    className="group flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-600 via-indigo-600 to-cyan-500 py-2.5 text-[14px] font-semibold text-white shadow-md"
+                  >
+                    <span>Get Started</span>
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                   </Link>
                 </div>
               </div>

@@ -130,9 +130,9 @@ export default function LandingPage() {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, ease: EASE_SMOOTH }}
-                className="inline-flex items-center gap-2.5 rounded-full border border-violet-300/30 bg-white/10 px-4 py-1.5 text-[13px] font-medium text-violet-100 backdrop-blur-md"
+                className="inline-flex items-center gap-2.5 rounded-full border border-violet-300/30 bg-white/10 py-1 pl-1.5 pr-4 text-[13px] font-medium text-violet-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-md"
               >
-                <span className="rounded-full bg-brand-gradient px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">
+                <span className="rounded-full bg-gradient-to-r from-brand-500 to-cyan-500 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">
                   AI Fintech
                 </span>
                 Your intelligent loan assistant
@@ -142,17 +142,19 @@ export default function LandingPage() {
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.08, ease: EASE_SMOOTH }}
-                className="mt-6 text-[2.35rem] font-extrabold leading-[1.12] tracking-[-0.03em] sm:text-5xl lg:text-[3.35rem]"
+                className="mt-6 text-[2.4rem] font-bold leading-[1.06] tracking-[-0.035em] sm:text-[3.2rem] lg:text-[3.65rem]"
               >
                 Don&apos;t just sign your loan.{' '}
-                <span className="text-gradient-light">Understand it.</span>
+                <span className="bg-gradient-to-r from-violet-300 via-fuchsia-200 to-cyan-200 bg-clip-text text-transparent">
+                  Understand it.
+                </span>
               </motion.h1>
 
               <motion.p
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.16, ease: EASE_SMOOTH }}
-                className="mt-5 max-w-lg text-[15px] leading-[1.7] text-slate-200/90 sm:text-[17px]"
+                className="mt-5 max-w-md text-[15.5px] font-normal leading-[1.7] text-slate-200/90 sm:text-[17px]"
               >
                 Upload your agreement. Let AI explain the risks in simple English.
               </motion.p>
@@ -165,14 +167,16 @@ export default function LandingPage() {
               >
                 <Link
                   to="/upload"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-gradient px-6 py-3.5 text-[15px] font-semibold text-white shadow-lg shadow-brand-600/40 transition-all duration-200 hover:scale-[1.03] hover:shadow-glow hover:brightness-110 active:scale-[0.98]"
+                  className="group inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-brand-600 via-indigo-600 to-cyan-500 py-2 pl-6 pr-2 text-[14.5px] font-semibold text-white shadow-[0_12px_32px_-8px_rgba(124,58,237,0.7)] ring-1 ring-white/25 transition-all duration-200 hover:scale-[1.03] hover:shadow-[0_14px_38px_-8px_rgba(56,189,248,0.65)] active:scale-[0.98]"
                 >
-                  Analyse my loan
-                  <ArrowRight className="h-4 w-4" />
+                  <span>Analyse my loan</span>
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-brand-700 shadow-sm transition-transform duration-200 group-hover:translate-x-0.5">
+                    <ArrowRight className="h-4 w-4" />
+                  </span>
                 </Link>
                 <Link
                   to="/dashboard"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3.5 text-[15px] font-semibold text-white backdrop-blur-md transition-all duration-200 hover:border-violet-300/45 hover:bg-white/20"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-violet-200/30 bg-[#0d183b]/60 px-6 py-3 text-[14.5px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-xl transition-all duration-200 hover:border-cyan-300/45 hover:bg-white/15"
                 >
                   Open Dashboard
                 </Link>
