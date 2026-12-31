@@ -22,6 +22,7 @@ import {
 import { PageTransition, EASE_SMOOTH } from '../components/MotionPrimitives';
 import { useDemoStore } from '../hooks/useDemoStore';
 import { API_BASE_URL, checkBackendHealth, uploadLoanPdf } from '../services/api';
+import upload3dDoc from '../assets/upload-3d-doc.jpg';
 
 const MAX_FILE_SIZE_MB = 25;
 
@@ -254,15 +255,22 @@ export default function UploadPage() {
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Main upload card */}
-        <div className="surface-card p-6 sm:p-8 lg:col-span-8">
-          <div className="mb-6">
-            <h2 className="text-xl font-extrabold text-navy-900">
-              Upload Your Loan Agreement
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Select a PDF loan contract to upload it to the backend and extract text with exact
-              page numbers.
-            </p>
+        <div className="surface-card glow-card p-6 sm:p-8 lg:col-span-8">
+          <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-xl font-extrabold text-navy-900">
+                Upload Your Loan Agreement
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Select a PDF loan contract to upload it to the backend and extract text with exact
+                page numbers.
+              </p>
+            </div>
+            <img
+              src={upload3dDoc}
+              alt="Floating 3D PDF upload folder illustration"
+              className="animate-float-slow hidden h-20 w-20 shrink-0 object-contain mix-blend-multiply sm:block"
+            />
           </div>
 
           {/* Drag-and-drop zone */}

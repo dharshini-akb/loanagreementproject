@@ -1,22 +1,22 @@
-import { AlertTriangle, CheckCircle2, Info } from 'lucide-react';
+import { ShieldAlert, AlertCircle, ShieldCheck } from 'lucide-react';
 
 const RISK_CONFIG = {
   High: {
     classes: 'bg-red-50 text-red-700 ring-1 ring-inset ring-red-200',
     dot: 'bg-red-500',
-    icon: AlertTriangle,
+    icon: ShieldAlert,
     label: 'High Risk',
   },
   Medium: {
     classes: 'bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200',
     dot: 'bg-amber-500',
-    icon: Info,
+    icon: AlertCircle,
     label: 'Medium Risk',
   },
   Low: {
     classes: 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200',
     dot: 'bg-emerald-500',
-    icon: CheckCircle2,
+    icon: ShieldCheck,
     label: 'Low Risk',
   },
 };

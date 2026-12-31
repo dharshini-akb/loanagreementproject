@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
-  Sparkles,
   ShieldAlert,
   Languages,
   FileSearch,
@@ -18,6 +17,12 @@ import {
 } from 'lucide-react';
 import PublicLayout from '../layouts/PublicLayout';
 import HeroIllustration from '../components/HeroIllustration';
+import AbstractTechBackground from '../components/AbstractTechBackground';
+import {
+  FloatingDocumentShield,
+  LightTrailDivider,
+  NeuralNetworkAccent,
+} from '../components/VisualIllustrations';
 import {
   SlideUp,
   StaggerContainer,
@@ -111,10 +116,11 @@ export default function LandingPage() {
         id="home"
         className="relative overflow-hidden bg-navy-gradient pb-20 pt-28 text-white sm:pb-28 sm:pt-36"
       >
-        {/* Subtle decorative background */}
-        <div className="bg-dot-grid-dark pointer-events-none absolute inset-0 opacity-35" />
-        <div className="pointer-events-none absolute -left-32 top-20 h-96 w-96 rounded-full bg-brand-600/25 blur-3xl" />
-        <div className="pointer-events-none absolute -right-20 bottom-10 h-80 w-80 rounded-full bg-indigo-500/25 blur-3xl" />
+        {/* Looping abstract purple-blue technology background (Landing Page only) */}
+        <AbstractTechBackground />
+        <div className="bg-dot-grid-dark pointer-events-none absolute inset-0 opacity-20" />
+        <div className="pointer-events-none absolute -left-32 top-20 h-96 w-96 rounded-full bg-brand-600/20 blur-3xl" />
+        <div className="pointer-events-none absolute -right-20 bottom-10 h-80 w-80 rounded-full bg-indigo-500/20 blur-3xl" />
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-12">
@@ -124,30 +130,31 @@ export default function LandingPage() {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, ease: EASE_SMOOTH }}
-                className="inline-flex items-center gap-2 rounded-full border border-violet-300/25 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-violet-200 backdrop-blur-md"
+                className="inline-flex items-center gap-2.5 rounded-full border border-violet-300/30 bg-white/10 px-4 py-1.5 text-[13px] font-medium text-violet-100 backdrop-blur-md"
               >
-                <Sparkles className="h-3.5 w-3.5 text-violet-300" />
-                Loan Agreement Risk Reader • Gemini AI Powered
+                <span className="rounded-full bg-brand-gradient px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">
+                  AI Fintech
+                </span>
+                Your intelligent loan assistant
               </motion.div>
 
               <motion.h1
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.08, ease: EASE_SMOOTH }}
-                className="mt-6 text-4xl font-extrabold leading-[1.12] tracking-tight sm:text-5xl lg:text-[3.4rem]"
+                className="mt-6 text-[2.35rem] font-extrabold leading-[1.12] tracking-[-0.03em] sm:text-5xl lg:text-[3.35rem]"
               >
-                Understand Your{' '}
-                <span className="text-gradient-light">Loan Agreement</span> Before You Sign.
+                Don&apos;t just sign your loan.{' '}
+                <span className="text-gradient-light">Understand it.</span>
               </motion.h1>
 
               <motion.p
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.16, ease: EASE_SMOOTH }}
-                className="mt-6 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg"
+                className="mt-5 max-w-lg text-[15px] leading-[1.7] text-slate-200/90 sm:text-[17px]"
               >
-                An AI-powered platform that analyses loan agreements, identifies potentially risky
-                clauses and explains complex loan conditions in simple English.
+                Upload your agreement. Let AI explain the risks in simple English.
               </motion.p>
 
               <motion.div
@@ -157,39 +164,40 @@ export default function LandingPage() {
                 className="mt-8 flex flex-wrap items-center gap-3.5"
               >
                 <Link
-                  to="/dashboard"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-gradient px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand-600/35 transition-all duration-200 hover:scale-[1.02] hover:brightness-110 active:scale-[0.98]"
+                  to="/upload"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-gradient px-6 py-3.5 text-[15px] font-semibold text-white shadow-lg shadow-brand-600/40 transition-all duration-200 hover:scale-[1.03] hover:shadow-glow hover:brightness-110 active:scale-[0.98]"
                 >
-                  Open Dashboard
+                  Analyse my loan
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
-                  to="/analysis"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition-all duration-200 hover:bg-white/20"
+                  to="/dashboard"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3.5 text-[15px] font-semibold text-white backdrop-blur-md transition-all duration-200 hover:border-violet-300/45 hover:bg-white/20"
                 >
-                  View Demo Analysis
+                  Open Dashboard
                 </Link>
               </motion.div>
 
-              {/* Compact trust highlights */}
+              {/* Compact glass capability pills */}
               <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.36 }}
-                className="mt-10 grid grid-cols-3 gap-4 border-t border-white/10 pt-6 sm:max-w-lg"
+                className="mt-9 flex flex-wrap items-center gap-3 border-t border-white/10 pt-6"
               >
-                <div>
-                  <p className="text-xl font-bold text-white">3 Levels</p>
-                  <p className="text-xs text-slate-400">Low, Med & High risk</p>
-                </div>
-                <div>
-                  <p className="text-xl font-bold text-white">Plain English</p>
-                  <p className="text-xs text-slate-400">No legal jargon</p>
-                </div>
-                <div>
-                  <p className="text-xl font-bold text-white">Page Cited</p>
-                  <p className="text-xs text-slate-400">Source text linked</p>
-                </div>
+                {[
+                  { label: 'PDF Reading', sub: 'Page cited' },
+                  { label: 'Risk Detection', sub: 'Low • Med • High' },
+                  { label: 'Simple English', sub: 'No legal jargon' },
+                ].map((item) => (
+                  <div
+                    key={item.label}
+                    className="rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 backdrop-blur-md transition-colors hover:border-violet-300/35 hover:bg-white/15"
+                  >
+                    <p className="text-[13px] font-semibold text-white">{item.label}</p>
+                    <p className="mt-0.5 text-[11px] text-violet-200/85">{item.sub}</p>
+                  </div>
+                ))}
               </motion.div>
             </div>
 
@@ -200,6 +208,8 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      <LightTrailDivider dark />
 
       {/* FEATURES SECTION */}
       <section id="features" className="relative bg-[#f8f9fd] py-20 sm:py-24">
@@ -224,7 +234,7 @@ export default function LandingPage() {
                 <StaggerItem key={feature.title}>
                   <motion.div
                     whileHover={{ y: -5, transition: { duration: 0.2 } }}
-                    className="surface-card flex h-full flex-col p-6 transition-shadow duration-200 hover:shadow-elevated"
+                    className="surface-card glow-card flex h-full flex-col p-6"
                   >
                     <div
                       className={`flex h-12 w-12 items-center justify-center rounded-2xl ring-1 ${feature.accent}`}
@@ -242,6 +252,8 @@ export default function LandingPage() {
           </StaggerContainer>
         </div>
       </section>
+
+      <LightTrailDivider />
 
       {/* HOW IT WORKS SECTION */}
       <section id="how-it-works" className="bg-white py-20 sm:py-24">
@@ -266,7 +278,7 @@ export default function LandingPage() {
               const Icon = item.icon;
               return (
                 <StaggerItem key={item.step}>
-                  <div className="relative flex h-full flex-col items-center rounded-3xl border border-slate-200/80 bg-slate-50/60 p-8 text-center transition-all duration-200 hover:border-brand-200 hover:bg-white hover:shadow-card">
+                  <div className="glow-card relative flex h-full flex-col items-center rounded-3xl border border-slate-200/80 bg-slate-50/70 p-8 text-center backdrop-blur hover:bg-white">
                     <div className="relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl bg-navy-900 text-white shadow-lg shadow-navy-900/20">
                       <Icon className="h-7 w-7 text-violet-300" />
                       <span className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-brand-gradient text-[11px] font-bold text-white shadow">
@@ -284,6 +296,8 @@ export default function LandingPage() {
           </StaggerContainer>
         </div>
       </section>
+
+      <LightTrailDivider />
 
       {/* BENEFITS SECTION */}
       <section className="bg-[#f8f9fd] py-20 sm:py-24">
@@ -317,7 +331,7 @@ export default function LandingPage() {
                 const Icon = benefit.icon;
                 return (
                   <StaggerItem key={benefit.title}>
-                    <div className="surface-card h-full p-6 transition-all duration-200 hover:border-brand-200 hover:shadow-card">
+                    <div className="surface-card glow-card h-full p-6">
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
                         <Icon className="h-5 w-5" />
                       </div>
@@ -338,13 +352,17 @@ export default function LandingPage() {
       <section id="about" className="bg-white py-20 sm:py-24">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <SlideUp>
-            <div className="relative overflow-hidden rounded-3xl bg-navy-gradient p-8 text-white shadow-elevated sm:p-12">
+            <div className="glow-card-dark relative overflow-hidden rounded-3xl bg-navy-gradient p-8 text-white shadow-elevated sm:p-12">
               <div className="bg-dot-grid-dark pointer-events-none absolute inset-0 opacity-25" />
+              <NeuralNetworkAccent className="pointer-events-none absolute -bottom-6 -right-8 w-64 opacity-45" />
               <div className="relative grid gap-8 md:grid-cols-12 md:items-center">
                 <div className="md:col-span-8">
-                  <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-violet-200">
-                    <Layers className="h-3.5 w-3.5" />
-                    About This Final-Year Project
+                  <div className="flex items-center gap-3">
+                    <FloatingDocumentShield className="hidden h-12 w-12 shrink-0 sm:inline-flex" />
+                    <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-violet-200">
+                      <Layers className="h-3.5 w-3.5" />
+                      About This Final-Year Project
+                    </div>
                   </div>
                   <h2 className="mt-4 text-2xl font-extrabold sm:text-3xl">
                     Built in structured phases for real-world clarity

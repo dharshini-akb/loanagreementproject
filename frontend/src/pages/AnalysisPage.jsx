@@ -28,6 +28,7 @@ import Modal from '../components/Modal';
 import EmptyState from '../components/EmptyState';
 import SimpleLoanView from '../components/SimpleLoanView';
 import SimplifiedSummaryCard from '../components/SimplifiedSummaryCard';
+import { CircularAIProgress } from '../components/VisualIllustrations';
 import { DEMO_RISK_CLAUSES } from '../services/demoData';
 import { buildSimpleViewData, buildSimplifiedSummary, shortenText } from '../utils/plainSummary';
 import {
@@ -541,24 +542,25 @@ export default function AnalysisPage() {
 
       {/* Loading State while Gemini analyses */}
       {mode === 'real' && isAnalyzing && (
-        <div className="surface-card flex flex-col items-center justify-center px-6 py-16 text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-glow">
-            <Loader2 className="h-8 w-8 animate-spin" />
-          </div>
-          <h3 className="mt-5 text-lg font-extrabold text-navy-900">
+        <div className="surface-card glow-card flex flex-col items-center justify-center px-6 py-16 text-center">
+          <CircularAIProgress />
+          <h3 className="mt-6 text-lg font-extrabold text-navy-900">
             Analysing Your Loan Agreement with Gemini AI...
           </h3>
           <p className="mt-2 max-w-lg text-sm leading-relaxed text-slate-500">
             Inspecting every page in manageable sections while preserving exact page numbers and
             original quotes. Longer PDFs may take 15–45 seconds.
           </p>
-          <div className="mt-6 h-2 w-64 overflow-hidden rounded-full bg-brand-100">
-            <motion.div
-              initial={{ x: '-100%' }}
-              animate={{ x: '100%' }}
-              transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
-              className="h-full w-1/2 rounded-full bg-brand-gradient"
-            />
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold text-brand-700">
+            <span className="rounded-full bg-brand-50 px-3 py-1 ring-1 ring-brand-200">
+              Reading pages
+            </span>
+            <span className="rounded-full bg-indigo-50 px-3 py-1 text-indigo-700 ring-1 ring-indigo-200">
+              Detecting risks
+            </span>
+            <span className="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700 ring-1 ring-emerald-200">
+              Simplifying terms
+            </span>
           </div>
         </div>
       )}

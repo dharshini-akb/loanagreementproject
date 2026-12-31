@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   AlertTriangle,
   ArrowRight,
@@ -11,6 +11,8 @@ import {
   Wallet,
 } from 'lucide-react';
 import { EASE_SMOOTH } from './MotionPrimitives';
+import analysis3dShield from '../assets/analysis-3d-shield.jpg';
+import { NeuralNetworkAccent } from './VisualIllustrations';
 
 const HERO_RISK_STYLES = {
   High: {
@@ -49,6 +51,7 @@ export default function SimpleLoanView({
   onOpenDetailed,
 }) {
   const isDemo = mode === 'demo';
+  const prefersReducedMotion = useReducedMotion();
   const riskStyle = HERO_RISK_STYLES[overallLevelUi] || HERO_RISK_STYLES.Medium;
   const ShieldIcon = riskStyle.icon;
 
@@ -127,9 +130,10 @@ export default function SimpleLoanView({
       </div>
 
       {/* Deep Navy Hero Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0b1536] via-[#0e1d4a] to-[#1a2c66] p-6 text-white shadow-md sm:p-7">
-        <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-brand-500/20 blur-2xl" />
-        <div className="relative flex items-end justify-between gap-4">
+      <div className="glow-card-dark relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0b1536] via-[#0e1d4a] to-[#1a2c66] p-6 text-white shadow-md sm:p-7">
+        <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-brand-500/25 blur-2xl" />
+        <NeuralNetworkAccent className="pointer-events-none absolute -bottom-8 right-12 w-56 opacity-40" />
+        <div className="relative flex items-center justify-between gap-4">
           <div className="space-y-3">
             <div>
               <h2 className="text-2xl font-extrabold tracking-tight sm:text-[1.7rem]">
@@ -142,8 +146,9 @@ export default function SimpleLoanView({
 
             <div className="pt-1">
               <span
-                className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ${riskStyle.pill}`}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${riskStyle.pill}`}
               >
+                <ShieldIcon className="h-3.5 w-3.5" />
                 {riskStyle.label}
               </span>
               <p className="mt-2.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
@@ -153,12 +158,20 @@ export default function SimpleLoanView({
           </div>
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.4, delay: 0.1, ease: EASE_SMOOTH }}
-            className="hidden shrink-0 sm:flex"
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={prefersReducedMotion ? { opacity: 1, scale: 1 } : { opacity: 1, scale: 1, y: [0, -6, 0] }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0.3 }
+                : { duration: 4.8, repeat: Infinity, ease: 'easeInOut' }
+            }
+            className="hidden shrink-0 overflow-hidden rounded-2xl bg-white/95 p-1.5 shadow-lg shadow-navy-950/35 ring-1 ring-white/25 sm:flex"
           >
-            <ShieldIcon className={`h-14 w-14 ${riskStyle.iconColor}`} strokeWidth={1.6} />
+            <img
+              src={analysis3dShield}
+              alt="Floating 3D AI shield inspecting loan document"
+              className="h-24 w-24 object-contain"
+            />
           </motion.div>
         </div>
       </div>
@@ -177,7 +190,7 @@ export default function SimpleLoanView({
               whileHover={{ y: -3 }}
               whileTap={{ scale: 0.99 }}
               onClick={card.onClick}
-              className={`rounded-2xl border p-5 text-left transition-shadow hover:shadow-md ${card.surface}`}
+              className={`glow-card rounded-2xl border p-5 text-left ${card.surface}`}
             >
               <Icon className={`h-5 w-5 ${card.iconColor}`} strokeWidth={2} />
               <p className="mt-3 text-sm font-bold text-navy-900">{card.title}</p>

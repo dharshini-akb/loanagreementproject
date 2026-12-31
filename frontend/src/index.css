@@ -5,11 +5,19 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   body {
-    @apply bg-[#f7f8fc] text-navy-900 antialiased;
+    @apply bg-[#f7f8fc] text-[15px] leading-relaxed text-navy-900 antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.025em;
   }
 
   /* Custom crisp scrollbar */
@@ -56,6 +64,15 @@
     @apply rounded-2xl border border-slate-200/80 bg-white shadow-soft;
   }
 
+  /* Subtle glowing hover border for premium fintech cards */
+  .glow-card {
+    @apply transition-all duration-300 hover:border-brand-300/80 hover:shadow-[0_12px_36px_-10px_rgba(124,58,237,0.22),0_0_0_1px_rgba(139,92,246,0.18)];
+  }
+
+  .glow-card-dark {
+    @apply transition-all duration-300 hover:border-violet-400/40 hover:shadow-[0_12px_40px_-10px_rgba(124,58,237,0.45)];
+  }
+
   /* Subtle gradient heading text */
   .text-gradient {
     @apply bg-gradient-to-r from-brand-600 via-indigo-600 to-navy-800 bg-clip-text text-transparent;
@@ -63,6 +80,74 @@
 
   .text-gradient-light {
     @apply bg-gradient-to-r from-violet-300 via-purple-200 to-indigo-200 bg-clip-text text-transparent;
+  }
+}
+
+/* Subtle floating keyframe for 3D visual accents */
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes orbit-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbit-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes light-trail-sweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(340%);
+  }
+}
+
+.animate-float-slow {
+  animation: float-slow 5.2s ease-in-out infinite;
+}
+
+.animate-orbit-slow {
+  animation: orbit-slow 14s linear infinite;
+}
+
+.animate-orbit-reverse {
+  animation: orbit-reverse 10s linear infinite;
+}
+
+.animate-light-trail {
+  animation: light-trail-sweep 4.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-float-slow,
+  .animate-orbit-slow,
+  .animate-orbit-reverse,
+  .animate-light-trail,
+  .animate-pulse,
+  .animate-spin {
+    animation: none !important;
   }
 }
 

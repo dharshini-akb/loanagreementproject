@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  AlertCircle,
-  AlertTriangle,
   BookOpen,
   Building2,
   Check,
@@ -10,8 +8,9 @@ import {
   ChevronDown,
   ChevronUp,
   Copy,
-  HelpCircle,
+  FileQuestion,
   Info,
+  Lightbulb,
   MessageSquareText,
   ShieldAlert,
   Sparkles,
@@ -19,6 +18,7 @@ import {
 import RiskBadge from './RiskBadge';
 import { EASE_SMOOTH } from './MotionPrimitives';
 import { NOT_SPECIFIED_LABEL, shortenText } from '../utils/plainSummary';
+import { NeuralNetworkAccent } from './VisualIllustrations';
 
 function RiskBar({ label, count, total, colorClass, barColor, active, onClick }) {
   const pct = total > 0 ? Math.round((count / total) * 100) : 0;
@@ -115,8 +115,9 @@ export default function SimplifiedSummaryCard({
     >
       {/* A. YOUR LOAN AGREEMENT, SIMPLIFIED */}
       <section className="surface-card overflow-hidden">
-        <div className="border-b border-slate-100 bg-gradient-to-r from-navy-900 via-navy-800 to-indigo-900 px-5 py-5 text-white sm:px-6">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="relative overflow-hidden border-b border-slate-100 bg-gradient-to-r from-navy-900 via-navy-800 to-indigo-900 px-5 py-5 text-white sm:px-6">
+          <NeuralNetworkAccent className="pointer-events-none absolute -bottom-8 right-0 w-60 opacity-35" />
+          <div className="relative flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="max-w-3xl">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold text-violet-100 backdrop-blur">
@@ -246,7 +247,7 @@ export default function SimplifiedSummaryCard({
 
           <div className="rounded-xl border border-brand-200/70 bg-brand-50/45 p-3.5">
             <p className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-brand-700">
-              <HelpCircle className="h-3 w-3" />
+              <Lightbulb className="h-3 w-3" />
               Before You Sign
             </p>
             <p className="mt-1 text-xs leading-relaxed text-navy-900">
@@ -301,10 +302,10 @@ export default function SimplifiedSummaryCard({
       {/* C, D, E: Compact three-column scannable row */}
       <div className="grid gap-4 lg:grid-cols-12">
         {/* C. Important Things You Should Know */}
-        <section className="surface-card flex flex-col p-5 lg:col-span-5">
+        <section className="surface-card glow-card flex flex-col p-5 lg:col-span-5">
           <div className="flex items-center gap-2">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-600 ring-1 ring-red-100">
-              <AlertTriangle className="h-4 w-4" />
+              <ShieldAlert className="h-4 w-4" />
             </div>
             <div>
               <h3 className="text-sm font-bold text-navy-900">
@@ -354,10 +355,10 @@ export default function SimplifiedSummaryCard({
         </section>
 
         {/* D. Missing Information */}
-        <section className="surface-card flex flex-col p-5 lg:col-span-3">
+        <section className="surface-card glow-card flex flex-col p-5 lg:col-span-3">
           <div className="flex items-center gap-2">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600 ring-1 ring-amber-100">
-              <AlertCircle className="h-4 w-4" />
+              <FileQuestion className="h-4 w-4" />
             </div>
             <div>
               <h3 className="text-sm font-bold text-navy-900">Missing Information</h3>
@@ -416,7 +417,7 @@ export default function SimplifiedSummaryCard({
         </section>
 
         {/* E. Questions to Ask Your Bank */}
-        <section className="surface-card flex flex-col p-5 lg:col-span-4">
+        <section className="surface-card glow-card flex flex-col p-5 lg:col-span-4">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2">
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100">
