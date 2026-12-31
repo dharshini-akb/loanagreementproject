@@ -1,0 +1,12 @@
+# Python virtual environment and cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Environment variables
+.env
+
+# Uploaded PDFs and extracted document JSON (never commit user documents)
+app/uploads/*.pdf
+app/data/*.json
