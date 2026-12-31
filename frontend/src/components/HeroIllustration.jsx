@@ -141,7 +141,7 @@ export default function HeroIllustration() {
           className="relative rounded-3xl bg-gradient-to-br from-violet-400/45 via-indigo-400/25 to-cyan-400/45 p-[1.5px] shadow-[0_24px_70px_-14px_rgba(6,12,31,0.85),0_0_42px_-12px_rgba(124,58,237,0.45)]"
         >
           {/* Main Dark Glassmorphism Document Panel */}
-          <div className="relative overflow-hidden rounded-[22.5px] bg-gradient-to-br from-[#0c1738]/88 via-[#101c46]/82 to-[#1b1240]/86 p-5 backdrop-blur-2xl sm:p-6">
+          <div className="relative overflow-hidden rounded-[22.5px] bg-gradient-to-br from-[#0c1738]/90 via-[#101c46]/85 to-[#1b1240]/90 p-5 backdrop-blur-2xl sm:p-6">
             {/* Subtle internal shimmer highlight */}
             <div className="pointer-events-none absolute -left-16 -top-16 h-40 w-40 rounded-full bg-violet-500/20 blur-2xl" />
             <div className="pointer-events-none absolute -bottom-14 -right-12 h-36 w-36 rounded-full bg-cyan-400/15 blur-2xl" />
@@ -181,7 +181,7 @@ export default function HeroIllustration() {
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.2, duration: 0.45 }}
-                className="rounded-xl border border-emerald-400/30 bg-emerald-500/12 p-3.5 backdrop-blur-md transition-colors hover:border-emerald-300/50 hover:bg-emerald-500/18"
+                className="rounded-xl border border-emerald-400/30 bg-emerald-500/15 p-3.5 backdrop-blur-md transition-colors hover:border-emerald-300/50 hover:bg-emerald-500/20"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-emerald-50">Interest Disclosure</span>
@@ -192,7 +192,7 @@ export default function HeroIllustration() {
                 </div>
                 <div className="mt-2.5 space-y-1.5">
                   <div className="h-1.5 w-11/12 rounded-full bg-emerald-300/35" />
-                  <div className="h-1.5 w-7/12 rounded-full bg-emerald-300/22" />
+                  <div className="h-1.5 w-7/12 rounded-full bg-emerald-300/20" />
                 </div>
               </motion.div>
 
@@ -201,7 +201,7 @@ export default function HeroIllustration() {
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.35, duration: 0.45 }}
-                className="rounded-xl border border-rose-400/35 bg-rose-500/14 p-3.5 shadow-[0_0_24px_-10px_rgba(244,63,94,0.45)] backdrop-blur-md transition-colors hover:border-rose-300/55 hover:bg-rose-500/20"
+                className="rounded-xl border border-rose-400/35 bg-rose-500/15 p-3.5 shadow-[0_0_24px_-10px_rgba(244,63,94,0.45)] backdrop-blur-md transition-colors hover:border-rose-300/55 hover:bg-rose-500/20"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-rose-50">Fee Revision Clause</span>
@@ -221,7 +221,7 @@ export default function HeroIllustration() {
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.5, duration: 0.45 }}
-                className="rounded-xl border border-amber-400/30 bg-amber-500/12 p-3.5 backdrop-blur-md transition-colors hover:border-amber-300/50 hover:bg-amber-500/18"
+                className="rounded-xl border border-amber-400/30 bg-amber-500/15 p-3.5 backdrop-blur-md transition-colors hover:border-amber-300/50 hover:bg-amber-500/20"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-amber-50">Default &amp; Notice Terms</span>
@@ -232,13 +232,13 @@ export default function HeroIllustration() {
                 </div>
                 <div className="mt-2.5 space-y-1.5">
                   <div className="h-1.5 w-10/12 rounded-full bg-amber-300/35" />
-                  <div className="h-1.5 w-6/12 rounded-full bg-amber-300/22" />
+                  <div className="h-1.5 w-6/12 rounded-full bg-amber-300/20" />
                 </div>
               </motion.div>
             </div>
 
             {/* Bottom Simple-English Translucent Summary Strip */}
-            <div className="relative mt-4 flex items-center gap-2.5 rounded-xl border border-violet-300/25 bg-white/8 px-3.5 py-2.5 backdrop-blur-md">
+            <div className="relative mt-4 flex items-center gap-2.5 rounded-xl border border-violet-300/25 bg-white/10 px-3.5 py-2.5 backdrop-blur-md">
               <Sparkles className="h-4 w-4 shrink-0 text-violet-300" />
               <p className="text-xs leading-snug text-slate-200">
                 Explained in <span className="font-semibold text-white">simple English</span> with exact page refs
@@ -296,7 +296,7 @@ export default function HeroIllustration() {
           transition={
             prefersReducedMotion ? undefined : { duration: 4.2, repeat: Infinity, ease: 'easeInOut' }
           }
-          className="glow-card-dark absolute -left-8 top-9 z-30 hidden rounded-2xl border border-violet-300/30 bg-[#0d183b]/78 px-3.5 py-2.5 text-white backdrop-blur-xl sm:flex sm:items-center sm:gap-2.5"
+          className="glow-card-dark absolute -left-8 top-9 z-30 hidden rounded-2xl border border-violet-300/30 bg-[#0d183b]/80 px-3.5 py-2.5 text-white backdrop-blur-xl sm:flex sm:items-center sm:gap-2.5"
         >
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-500/30 text-violet-200">
             <Sparkles className="h-3.5 w-3.5" />
@@ -315,7 +315,7 @@ export default function HeroIllustration() {
               ? undefined
               : { duration: 4.8, repeat: Infinity, ease: 'easeInOut', delay: 0.25 }
           }
-          className="glow-card-dark absolute -right-9 top-36 z-30 hidden rounded-2xl border border-emerald-300/30 bg-[#0d183b]/78 px-3.5 py-2.5 text-white backdrop-blur-xl sm:flex sm:items-center sm:gap-2.5"
+          className="glow-card-dark absolute -right-9 top-36 z-30 hidden rounded-2xl border border-emerald-300/30 bg-[#0d183b]/80 px-3.5 py-2.5 text-white backdrop-blur-xl sm:flex sm:items-center sm:gap-2.5"
         >
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/25 text-emerald-200">
             <BadgeCheck className="h-3.5 w-3.5" />
@@ -334,7 +334,7 @@ export default function HeroIllustration() {
               ? undefined
               : { duration: 5.0, repeat: Infinity, ease: 'easeInOut', delay: 0.45 }
           }
-          className="glow-card-dark absolute -bottom-6 -left-6 z-30 hidden rounded-2xl border border-cyan-300/30 bg-[#0d183b]/78 px-3.5 py-2.5 text-white backdrop-blur-xl sm:flex sm:items-center sm:gap-2.5"
+          className="glow-card-dark absolute -bottom-6 -left-6 z-30 hidden rounded-2xl border border-cyan-300/30 bg-[#0d183b]/80 px-3.5 py-2.5 text-white backdrop-blur-xl sm:flex sm:items-center sm:gap-2.5"
         >
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-cyan-500/25 text-cyan-200">
             <FileText className="h-3.5 w-3.5" />
@@ -353,7 +353,7 @@ export default function HeroIllustration() {
               ? undefined
               : { duration: 4.6, repeat: Infinity, ease: 'easeInOut', delay: 0.7 }
           }
-          className="glow-card-dark absolute -bottom-6 -right-5 z-30 hidden rounded-2xl border border-rose-300/30 bg-[#0d183b]/78 px-3.5 py-2.5 text-white backdrop-blur-xl sm:flex sm:items-center sm:gap-2.5"
+          className="glow-card-dark absolute -bottom-6 -right-5 z-30 hidden rounded-2xl border border-rose-300/30 bg-[#0d183b]/80 px-3.5 py-2.5 text-white backdrop-blur-xl sm:flex sm:items-center sm:gap-2.5"
         >
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-500/25 text-rose-200">
             <ShieldAlert className="h-3.5 w-3.5" />
